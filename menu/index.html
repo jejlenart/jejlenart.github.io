@@ -376,11 +376,12 @@ const loadIdx=async n=>{if(idx[n])return;const b=await createImageBitmap(await(a
 function landAt(e){const r=stage.getBoundingClientRect(),u=uvAt((e.clientX-r.left)/r.width,(e.clientY-r.top)/r.height),eu=view==='europe',I=idx[eu?'idx_europe':'idx_world'];if(!I)return null;
   const x=Math.floor((eu?(u[0]-WIN[0])/WIN[2]:u[0])*I.w),y=Math.floor((eu?(u[1]-WIN[1])/WIN[3]:u[1])*I.h);if(x<0||y<0||x>=I.w||y>=I.h)return null;
   const v=I.d[(y*I.w+x)*4];return eu?LID[Math.round(v/50)-1]||null:CID[Math.round(v/40)-1]||null}
+// n = its place in the stack, a tenth of a millimetre each: neighbours at one height flickered where their white edges overlap (Switzerland, the last and so on top)
 // a lifted land: z = how far up (0..1), hot = pointed at, wave = the small breath that says "me"; lock = not in the game yet: grey, and lifted only while it is pointed at
-const LOCKED=CID.slice(1),st={},mkS=(k,b,u,lock)=>st[k]={k,t:'c_'+k,b,u,lock,z:0,hot:0,want:0,a:0,g:0,wave:0,co:new Float32Array(12)};
+const LOCKED=CID.slice(1),st={},mkS=(k,b,u,lock)=>st[k]={k,n:Object.keys(st).length,t:'c_'+k,b,u,lock,z:0,hot:0,want:0,a:0,g:0,wave:0,co:new Float32Array(12)};
 for(const k of CID)mkS(k,META.cont[k].b,.62,k!=='europe');for(const k of LID)mkS(k,META.count[k].b,.42,false);
 function placeSticks(){S.sticks.length=0;for(const k in st){const o=st[k],u=o.u;if(o.lock)o.a=clamp(o.hot*5);if(o.a<=.01)continue;
-  const z=.0066+u*(o.z*.022+o.hot*(o.lock?.014:.018)+o.wave*.008),s=1+u*(.012*o.z+(o.lock?.012:.03)*o.hot+.006*o.wave),[x0,y0,x1,y1]=o.b,c=mapPt((x0+x1)/2,(y0+y1)/2);
+  const z=.0066+o.n*.0001+u*(o.z*.022+o.hot*(o.lock?.014:.018)+o.wave*.008),s=1+u*(.012*o.z+(o.lock?.012:.03)*o.hot+.006*o.wave),[x0,y0,x1,y1]=o.b,c=mapPt((x0+x1)/2,(y0+y1)/2);
   [[x0,y0],[x1,y0],[x0,y1],[x1,y1]].forEach(([x,y],i)=>{const p=mapPt(x,y);o.co[i*3]=c[0]+(p[0]-c[0])*s;o.co[i*3+1]=c[1]+(p[1]-c[1])*s;o.co[i*3+2]=z});
   o.g=.05*o.z+.10*o.hot;S.sticks.push(o)}}
 const still=f=>{const m0=mv;mv=[0,0];draw();const r=f();mv=m0;return r};
